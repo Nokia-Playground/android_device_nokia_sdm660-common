@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Charging Speed Profiles -->
+    <string-array name="charging_profile_entries">
+        <item>Cool Trickle (500mA – Overnight Cold)</item>
+        <item>Balanced (2000mA – Normal Standard)</item>
+        <item>Blaze Turbo (3000mA – Maximum QC3.0)</item>
+    </string-array>
+    <string-array name="charging_profile_values">
+        <item>500000</item>
+        <item>2000000</item>
+        <item>3000000</item>
+    </string-array>
+
+    <!-- Battery Care Stop Level Thresholds -->
+    <string-array name="stop_level_entries">
+        <item>Off (Charge to 100%)</item>
+        <item>70%</item>
+        <item>75%</item>
+        <item>80%</item>
+        <item>85%</item>
+        <item>90%</item>
+        <item>95% (Recommended)</item>
+    </string-array>
+    <string-array name="stop_level_values">
+        <item>0</item>
+        <item>70</item>
+        <item>75</item>
+        <item>80</item>
+        <item>85</item>
+        <item>90</item>
+        <item>95</item>
+    </string-array>
+
+
+    <!-- Network Mode Generation Profiles -->
+    <string-array name="network_mode_entries">
+        <item>4G / LTE Only (Fast Data)</item>
+        <item>3G Only (WCDMA / UMTS)</item>
+        <item>2G Only (GSM – Power Saver)</item>
+        <item>4G / 3G / 2G Auto (Default Recommended)</item>
+    </string-array>
+    <string-array name="network_mode_values">
+        <item>11</item>
+        <item>2</item>
+        <item>1</item>
+        <item>9</item>
+    </string-array>
+</resources>

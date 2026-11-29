@@ -442,3 +442,10 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_BOOT_JARS += \
     WfdCommon
+
+# DeviceParts (Nokia 6.1 Features)
+PRODUCT_PACKAGES += \
+    DeviceParts
+
+PRODUCT_COPY_FILES += \
+    $(COMMON_PATH)/configs/privapp-permissions-parts.xml:$(TARGET_COPY_OUT_SYSTEM)/etc/permissions/privapp-permissions-parts.xml
