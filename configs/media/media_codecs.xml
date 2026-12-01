@@ -335,4 +335,5 @@ Only the three quirks included above are recognized at this point:
             <Limit name="performance-point-3840x2160" value="30" />
         </MediaCodec>
     </Decoders>
+    <Include href="media_codecs_dolby_audio.xml" />
 </MediaCodecs>
