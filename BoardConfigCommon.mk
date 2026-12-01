@@ -9,13 +9,13 @@ PLATFORM_PATH := device/nokia/sdm660-common
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
-TARGET_CPU_VARIANT := generic
+TARGET_CPU_VARIANT := cortex-a53
 
 TARGET_2ND_ARCH := arm
 TARGET_2ND_ARCH_VARIANT := armv8-a
 TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
-TARGET_2ND_CPU_VARIANT := generic
+TARGET_2ND_CPU_VARIANT := cortex-a53
 
 BOARD_USES_QCOM_HARDWARE := true
 TARGET_BOARD_PLATFORM := sdm660
@@ -79,7 +79,11 @@ TARGET_VENDOR_PROP += $(PLATFORM_PATH)/vendor.prop
 
 # Partitions
 BOARD_PRODUCTIMAGE_MINIMAL_PARTITION_RESERVED_SIZE := true
+ifneq ($(wildcard vendor/clover/config/BoardConfigReservedSize.mk),)
+-include vendor/clover/config/BoardConfigReservedSize.mk
+else
 -include vendor/lineage/config/BoardConfigReservedSize.mk
+endif
 BOARD_USES_METADATA_PARTITION := true
 BOARD_USES_RECOVERY_AS_BOOT := true
 BOARD_FLASH_BLOCK_SIZE := 262144
@@ -102,6 +106,12 @@ TARGET_COPY_OUT_VENDOR := vendor
 TARGET_NO_RECOVERY := true
 TARGET_USERIMAGES_USE_EXT4 := true
 
+# Dexpreopt
+WITH_DEXPREOPT := true
+WITH_DEXPREOPT_BOOT_IMG_AND_SYSTEM_SERVER_ONLY := false
+DONT_DEXPREOPT_PREBUILTS := false
+WITH_DEXPREOPT_DEBUG_INFO := false
+
 # Recovery
 TARGET_RECOVERY_FSTAB := $(PLATFORM_PATH)/rootdir/etc/fstab.qcom
 TARGET_RECOVERY_PIXEL_FORMAT := RGBX_8888
@@ -117,9 +127,17 @@ BOARD_ROOT_EXTRA_SYMLINKS := \
     /vendor/firmware_mnt:/firmware
 
 # SELinux
-include device/lineage/sepolicy/libion/sepolicy.mk
+ifneq ($(wildcard device/clover/sepolicy/libion/sepolicy.mk),)
+-include device/clover/sepolicy/libion/sepolicy.mk
+else
+-include device/lineage/sepolicy/libion/sepolicy.mk
+endif
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
-include device/lineage/sepolicy/libperfmgr/sepolicy.mk
+ifneq ($(wildcard device/clover/sepolicy/libperfmgr/sepolicy.mk),)
+-include device/clover/sepolicy/libperfmgr/sepolicy.mk
+else
+-include device/lineage/sepolicy/libperfmgr/sepolicy.mk
+endif
 BOARD_VENDOR_SEPOLICY_DIRS += $(PLATFORM_PATH)/sepolicy/vendor
 
 # Vendor Security Patch Level
