@@ -207,7 +207,7 @@ function sdm630_sched_schedutil_dcvs() {
     if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -ge 19 ]; then
         echo "0:1670400 4:1382400" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
         echo 100 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
-        echo 0 > /sys/devices/system/cpu/cpu_boost/sched_boost_on_input
+        echo 1 > /sys/devices/system/cpu/cpu_boost/sched_boost_on_input
     else
         echo "0:1670400 4:1382400" > /sys/module/cpu_boost/parameters/input_boost_freq
         echo 300 > /sys/module/cpu_boost/parameters/input_boost_ms
