@@ -31,7 +31,7 @@ target=`getprop ro.board.platform`
 start_msm_irqbalance660()
 {
 	if [ -f /vendor/bin/msm_irqbalance ]; then
-		case "$platformid" in
+		case "$soc_id" in
 		    "317" | "321" | "324" | "325" | "326" | "336" | "345" | "346" | "360" | "393")
 			start vendor.msm_irqbalance;;
 		    "318" | "327" | "385")

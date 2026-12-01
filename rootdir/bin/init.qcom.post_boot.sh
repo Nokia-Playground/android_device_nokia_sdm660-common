@@ -171,20 +171,20 @@ function sdm630_sched_schedutil_dcvs() {
         # configure governor settings for big cluster
         echo "schedutil" > /sys/devices/system/cpu/cpufreq/policy0/scaling_governor
         echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/up_rate_limit_us
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
+        echo 20000 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/down_rate_limit_us
         echo 2016000 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/hispeed_freq
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/pl
+        echo 1 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/pl
         echo 787200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
         echo 1344000 > /sys/devices/system/cpu/cpufreq/policy0/schedutil/rtg_boost_freq
 
         # configure governor settings for little cluster
         echo "schedutil" > /sys/devices/system/cpu/cpufreq/policy4/scaling_governor
         echo 0 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/up_rate_limit_us
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
+        echo 10000 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/down_rate_limit_us
         echo 1536000 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/hispeed_freq
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/pl
+        echo 1 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/pl
         echo 614400 > /sys/devices/system/cpu/cpufreq/policy4/scaling_min_freq
-        echo 0 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/rtg_boost_freq
+        echo 1094400 > /sys/devices/system/cpu/cpufreq/policy4/schedutil/rtg_boost_freq
     else
         # configure governor settings for big cluster
         echo "schedutil" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
@@ -200,25 +200,29 @@ function sdm630_sched_schedutil_dcvs() {
     fi
 
     echo 1 > /proc/sys/kernel/sched_walt_rotate_big_tasks
+    echo 15 > /proc/sys/kernel/sched_coloc_busy_hysteresis_enable_cpus
+    echo 39000000 > /proc/sys/kernel/sched_coloc_busy_hyst_ns
 
     #if the kernel version >=4.19,set input_boost_freq accordingly
     if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -ge 19 ]; then
-        echo "0:2016000" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
-        echo 40 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
+        echo "0:1670400 4:1382400" > /sys/devices/system/cpu/cpu_boost/input_boost_freq
+        echo 100 > /sys/devices/system/cpu/cpu_boost/input_boost_ms
+        echo 0 > /sys/devices/system/cpu/cpu_boost/sched_boost_on_input
     else
-        echo "0:2016000" > /sys/module/cpu_boost/parameters/input_boost_freq
-        echo 40 > /sys/module/cpu_boost/parameters/input_boost_ms
+        echo "0:1670400 4:1382400" > /sys/module/cpu_boost/parameters/input_boost_freq
+        echo 300 > /sys/module/cpu_boost/parameters/input_boost_ms
+        echo 1 > /sys/module/cpu_boost/parameters/sched_boost_on_input
     fi
 
-    # sched_load_boost as -6 is equivalent to target load as 85. It is per cpu tunable.
-    echo -6 >  /sys/devices/system/cpu/cpu0/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu1/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu2/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu3/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu4/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu5/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu6/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu7/sched_load_boost
+    # Keep perceived task load unpenalized for responsive schedutil ramp-up
+    echo 0 >  /sys/devices/system/cpu/cpu0/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu1/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu2/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu3/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu4/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu5/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu6/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu7/sched_load_boost
     echo 85 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load
     echo 85 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/hispeed_load
 
@@ -243,20 +247,18 @@ function sdm630_sched_schedutil_dcvs() {
             echo 1600 > $cpubw/bw_hwmon/idle_mbps
         done
 
-        if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -le 14 ]; then
-            for memlat in $device/*cpu*-lat/devfreq/*cpu*-lat
-            do
-                echo "mem_latency" > $memlat/governor
-                echo 10 > $memlat/polling_interval
-                echo 400 > $memlat/mem_latency/ratio_ceil
-            done
+        for memlat in $device/*cpu*-lat/devfreq/*cpu*-lat
+        do
+            echo "mem_latency" > $memlat/governor
+            echo 10 > $memlat/polling_interval
+            echo 400 > $memlat/mem_latency/ratio_ceil
+        done
 
-            for latfloor in $device/*cpu*-ddr-latfloor*/devfreq/*cpu-ddr-latfloor*
-            do
-                echo "compute" > $latfloor/governor
-                echo 10 > $latfloor/polling_interval
-            done
-        fi
+        for latfloor in $device/*cpu*-ddr-latfloor*/devfreq/*cpu*-ddr-latfloor*
+        do
+            echo "compute" > $latfloor/governor
+            echo 10 > $latfloor/polling_interval
+        done
     done
 
     if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -ge 19 ]; then
@@ -265,6 +267,13 @@ function sdm630_sched_schedutil_dcvs() {
         setprop vendor.dcvs.prop 1
     fi
 
+    # Set mq-deadline I/O scheduler to reduce eMMC queue latency
+    if [ -f /sys/block/mmcblk0/queue/scheduler ]; then
+        echo mq-deadline > /sys/block/mmcblk0/queue/scheduler
+    fi
+
+    # Wake kswapd early to prevent direct memory reclaim stalls
+    echo 100 > /proc/sys/vm/watermark_scale_factor
 }
 
 function sdm660_sched_interactive_dcvs() {
@@ -409,6 +418,8 @@ function sdm660_sched_schedutil_dcvs() {
     fi
 
     echo 1 > /proc/sys/kernel/sched_walt_rotate_big_tasks
+    echo 240 > /proc/sys/kernel/sched_coloc_busy_hysteresis_enable_cpus
+    echo 39000000 > /proc/sys/kernel/sched_coloc_busy_hyst_ns
 
     #if the kernel version >=4.19,set input_boost_freq accordingly
     if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -ge 19 ]; then
@@ -419,15 +430,15 @@ function sdm660_sched_schedutil_dcvs() {
         echo 40 > /sys/module/cpu_boost/parameters/input_boost_ms
     fi
 
-    # sched_load_boost as -6 is equivalent to target load as 85. It is per cpu tunable.
-    echo -6 >  /sys/devices/system/cpu/cpu0/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu1/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu2/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu3/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu4/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu5/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu6/sched_load_boost
-    echo -6 >  /sys/devices/system/cpu/cpu7/sched_load_boost
+    # Keep perceived task load unpenalized for responsive schedutil ramp-up
+    echo 0 >  /sys/devices/system/cpu/cpu0/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu1/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu2/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu3/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu4/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu5/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu6/sched_load_boost
+    echo 0 >  /sys/devices/system/cpu/cpu7/sched_load_boost
     echo 85 > /sys/devices/system/cpu/cpu0/cpufreq/schedutil/hispeed_load
     echo 85 > /sys/devices/system/cpu/cpu4/cpufreq/schedutil/hispeed_load
 
@@ -452,20 +463,18 @@ function sdm660_sched_schedutil_dcvs() {
             echo 1600 > $cpubw/bw_hwmon/idle_mbps
         done
 
-        if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -le 14 ]; then
-            for memlat in $device/*cpu*-lat/devfreq/*cpu*-lat
-            do
-                echo "mem_latency" > $memlat/governor
-                echo 10 > $memlat/polling_interval
-                echo 400 > $memlat/mem_latency/ratio_ceil
-            done
+        for memlat in $device/*cpu*-lat/devfreq/*cpu*-lat
+        do
+            echo "mem_latency" > $memlat/governor
+            echo 10 > $memlat/polling_interval
+            echo 400 > $memlat/mem_latency/ratio_ceil
+        done
 
-            for latfloor in $device/*cpu*-ddr-latfloor*/devfreq/*cpu-ddr-latfloor*
-            do
-                echo "compute" > $latfloor/governor
-                echo 10 > $latfloor/polling_interval
-            done
-        fi
+        for latfloor in $device/*cpu*-ddr-latfloor*/devfreq/*cpu*-ddr-latfloor*
+        do
+            echo "compute" > $latfloor/governor
+            echo 10 > $latfloor/polling_interval
+        done
     done
 
     if [ $KernelVersionA -ge 4 ] && [ $KernelVersionB -ge 19 ]; then
@@ -547,11 +556,11 @@ case "$target" in
         case "$soc_id" in
             "318" | "327" | "385" )
 
-            # Setting b.L scheduler parameters
-            echo 85 > /proc/sys/kernel/sched_upmigrate
-            echo 85 > /proc/sys/kernel/sched_downmigrate
-            echo 900 > /proc/sys/kernel/sched_group_upmigrate
-            echo 900 > /proc/sys/kernel/sched_group_downmigrate
+            # Setting b.L scheduler parameters (write downmigrate before upmigrate)
+            echo 55 > /proc/sys/kernel/sched_downmigrate
+            echo 75 > /proc/sys/kernel/sched_upmigrate
+            echo 140 > /proc/sys/kernel/sched_group_upmigrate
+            echo 120 > /proc/sys/kernel/sched_group_downmigrate
 
             #init task load, restrict wakeups to preferred cluster
             echo 15 > /proc/sys/kernel/sched_init_task_load
