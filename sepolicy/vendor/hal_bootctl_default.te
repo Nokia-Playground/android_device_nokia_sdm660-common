@@ -1,0 +1,2 @@
+# Allow bootctl HAL to read rootfs directory
+allow hal_bootctl_default rootfs:dir r_dir_perms;

@@ -1,1 +1,8 @@
 allow platform_app sysfs_kgsl:dir search;
+
+# Allow platform apps to read bluetooth_finder_prop
+get_prop(platform_app, bluetooth_finder_prop)
+
+# Allow legacy-SDK DolbyDaxUI (platform_app_36) to access Dolby DMS HALs
+hal_client_domain(platform_app_36, hal_dms)
+typeattribute platform_app_36 hal_aidl_dms_client;

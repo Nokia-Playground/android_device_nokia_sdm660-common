@@ -1,0 +1,2 @@
+# Allow apexd to send kill signals to child helper processes
+allow apexd self:capability kill;
