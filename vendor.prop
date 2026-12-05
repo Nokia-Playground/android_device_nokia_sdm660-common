@@ -128,9 +128,6 @@ ro.crypto.volume.filenames_mode=aes-256-cts
 # Fingerprint
 persist.vendor.fingerprint.type=rear
 
-# FRP
-ro.frp.pst=/dev/block/bootdevice/by-name/frp
-
 # FUSE passthrough
 persist.sys.fuse.passthrough.enable=true
 
