@@ -31,3 +31,6 @@ genfscon sysfs /devices/platform/soc/c1b6000.i2c/i2c-6/6-0027/wakeup u:object_r:
 
 # Graphics idle state
 genfscon sysfs /devices/virtual/graphics u:object_r:sysfs_graphics:s0
+
+# Wakeup
+genfscon sysfs /devices/virtual/nqx/nq-nci/wakeup    u:object_r:sysfs_wakeup:s0
