@@ -1,1 +1,6 @@
-allow ims diag_device:chr_file { open read write };
+# imsqmidaemon probes /dev/diag for modem diagnostic logging
+dontaudit ims diag_device:chr_file rw_file_perms;
+userdebug_or_eng(`
+    allow ims diag_device:chr_file rw_file_perms;
+')
+
