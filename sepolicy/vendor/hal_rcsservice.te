@@ -1,1 +1,5 @@
-allow hal_rcsservice diag_device:chr_file { open read write };
+# imsrcsd probes /dev/diag for modem diagnostic logging
+dontaudit hal_rcsservice diag_device:chr_file rw_file_perms;
+userdebug_or_eng(`
+    allow hal_rcsservice diag_device:chr_file rw_file_perms;
+')

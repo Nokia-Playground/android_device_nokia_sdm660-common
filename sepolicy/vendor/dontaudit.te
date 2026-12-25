@@ -1,2 +1,12 @@
 dontaudit system_app system_suspend_control_service:service_manager find;
 dontaudit system_app system_suspend_control_internal_service:service_manager find;
+
+# Vendor daemons linked against libdiag.so probe /dev/diag on user builds
+dontaudit {
+    adpl
+    hal_bluetooth_qti
+    hal_graphics_composer_default
+    hal_sensors_default
+    qti
+    vendor_dpmd
+} diag_device:chr_file rw_file_perms;

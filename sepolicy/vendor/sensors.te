@@ -1,1 +1,7 @@
 allow sensors block_device:dir search;
+
+# sensors.qti probes /dev/diag for diagnostic logging
+dontaudit sensors diag_device:chr_file rw_file_perms;
+userdebug_or_eng(`
+    allow sensors diag_device:chr_file rw_file_perms;
+')

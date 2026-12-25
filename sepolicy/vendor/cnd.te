@@ -1,1 +1,7 @@
 get_prop(cnd, wifi_hal_prop)
+
+# cnd probes /dev/diag for modem diagnostic logging
+dontaudit cnd diag_device:chr_file rw_file_perms;
+userdebug_or_eng(`
+    allow cnd diag_device:chr_file rw_file_perms;
+')
