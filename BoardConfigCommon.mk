@@ -86,7 +86,7 @@ TARGET_KERNEL_SOURCE := kernel/nokia/sdm660
 TARGET_KERNEL_LLVM_BINUTILS := false
 TARGET_KERNEL_ADDITIONAL_FLAGS := \
     HOSTCFLAGS="-fuse-ld=lld -Wno-unused-command-line-argument" \
-    KCFLAGS="-fuse-ld=lld -Wno-unused-command-line-argument"
+    KCFLAGS="-fuse-ld=lld -Wno-unused-command-line-argument -gdwarf-4"
 
 # Properties
 TARGET_ODM_PROP += $(COMMON_PATH)/odm.prop
