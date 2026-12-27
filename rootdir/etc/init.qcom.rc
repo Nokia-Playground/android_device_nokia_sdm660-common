@@ -186,6 +186,9 @@ on post-fs
     write /proc/sys/vm/swappiness 60
     setprop sys.sysctl.swappiness 60
 
+    # Linux 4.19 exposes eMMC RPMB as char dev /dev/mmcblk0rpmb
+    symlink /dev/mmcblk0rpmb /dev/block/mmcblk0rpmb
+
     start vendor.qseecomd
     exec - system system -- /vendor/bin/init.qti.qseecomd.sh
     write /dev/ipa 1
