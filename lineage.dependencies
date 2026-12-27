@@ -1,6 +1,7 @@
 [
   {
-    "repository": "android_kernel_nokia_sdm660",
-    "target_path": "kernel/nokia/sdm660"
+    "repository": "android_kernel_nokia_sdm660_419",
+    "target_path": "kernel/nokia/sdm660",
+    "branch": "Arrow-419"
   }
 ]
