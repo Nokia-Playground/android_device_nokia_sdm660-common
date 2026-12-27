@@ -812,6 +812,9 @@ on property:sys.boot_completed=1
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name
 
+    # Load qcacld-3.0 WLAN driver via /dev/wlan (expects 3 bytes)
+    exec_background - root root -- /vendor/bin/sh -c "echo ON > /dev/wlan"
+
 on property:persist.vendor.radio.atfwd.start=false
     stop vendor.atfwd
 
